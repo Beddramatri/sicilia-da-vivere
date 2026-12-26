@@ -1,0 +1,74 @@
+# SOP 05 — sync notturno dei dati + pubblicazione su GitHub Pages
+name: Sync dati e pubblica
+
+on:
+  schedule:
+    - cron: "30 2 * * *"      # ogni notte 02:30 UTC
+  workflow_dispatch:          # avvio manuale dal tab Actions
+  push:
+    branches: [main]
+
+permissions:
+  contents: write             # commit dei dati aggiornati
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sync-deploy
+  cancel-in-progress: false
+
+jobs:
+  sync-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test offline
+        run: python -m unittest discover -s execution/sync/tests
+
+      - name: Sync dati (notte, manuale o primo caricamento)
+        id: sync
+        if: github.event_name != 'push' || hashFiles('data/meta.json') == ''
+        continue-on-error: true   # self-annealing: se fallisce si pubblica l'ultimo /data/ valido
+        env:
+          MAVIAPI_KEY: ${{ secrets.MAVIAPI_KEY }}
+          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+          PYTHONIOENCODING: utf-8
+        run: python execution/sync/run_all.py
+
+      - name: Avviso sync fallito
+        if: steps.sync.outcome == 'failure'
+        run: echo "::warning::Sync fallito — pubblicato l'ultimo /data/ valido. Vedi il log del passo 'Sync dati'."
+
+      - name: Commit dati aggiornati
+        if: steps.sync.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "Dati invariati"
+          else
+            git commit -m "data: sync $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - name: Assembla sito
+        run: python execution/tools/assemble_site.py _site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
