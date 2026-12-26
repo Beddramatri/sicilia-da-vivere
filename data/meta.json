@@ -1,0 +1,71 @@
+{
+  "generated_at": "2026-12-26T18:17:47Z",
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "osm",
+      "status": "ok: 13047",
+      "fetched_at": "2026-12-26T18:17:47Z",
+      "license": "ODbL",
+      "attribution": "© OpenStreetMap contributors",
+      "url": "https://www.openstreetmap.org/copyright"
+    },
+    {
+      "id": "wikidata",
+      "status": "ok: 5460",
+      "fetched_at": "2026-12-26T18:17:47Z",
+      "license": "CC0",
+      "attribution": "Wikidata",
+      "url": "https://www.wikidata.org"
+    },
+    {
+      "id": "visitsicily",
+      "status": "ok: 33",
+      "fetched_at": "2026-12-26T18:17:47Z",
+      "license": "—",
+      "attribution": "Visit Sicily – Regione Siciliana",
+      "url": "https://www.visitsicily.info"
+    },
+    {
+      "id": "comune",
+      "status": "ok: 13",
+      "fetched_at": "2026-12-26T18:17:47Z",
+      "license": "—",
+      "attribution": "Siti ufficiali dei Comuni siciliani",
+      "url": "https://docs.italia.it/italia/piano-triennale-ict/codice-amministrazione-digitale-docs/it/v2026-04-20/_rst/capo5_sezione1_art52.html"
+    },
+    {
+      "id": "eventiesagre",
+      "status": "skipped: no key",
+      "fetched_at": "2026-12-26T18:17:47Z",
+      "license": "—",
+      "attribution": "eventiesagre.it",
+      "url": "https://www.eventiesagre.it"
+    },
+    {
+      "id": "ticketmaster",
+      "status": "skipped: no key",
+      "fetched_at": "2026-12-26T18:17:47Z",
+      "license": "Ticketmaster ToS",
+      "attribution": "Ticketmaster",
+      "url": "https://www.ticketmaster.it"
+    }
+  ],
+  "counts": {
+    "restaurant": 5714,
+    "bar": 3809,
+    "nightlife": 49,
+    "event": 49,
+    "attraction": 7314,
+    "discover": 1192
+  },
+  "dropped": {
+    "no_name": 0,
+    "closed": 9,
+    "no_category": 0,
+    "out_of_bbox": 0,
+    "far_from_comune": 0,
+    "past_event": 0,
+    "duplicate": 4
+  }
+}
