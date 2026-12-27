@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-26T18:17:47Z",
+  "generated_at": "2026-12-27T03:26:44Z",
   "schema_version": 1,
   "sources": [
     {
       "id": "osm",
       "status": "ok: 13047",
-      "fetched_at": "2026-12-26T18:17:47Z",
+      "fetched_at": "2026-12-27T03:26:44Z",
       "license": "ODbL",
       "attribution": "© OpenStreetMap contributors",
       "url": "https://www.openstreetmap.org/copyright"
@@ -13,7 +13,7 @@
     {
       "id": "wikidata",
       "status": "ok: 5460",
-      "fetched_at": "2026-12-26T18:17:47Z",
+      "fetched_at": "2026-12-27T03:26:44Z",
       "license": "CC0",
       "attribution": "Wikidata",
       "url": "https://www.wikidata.org"
@@ -21,15 +21,15 @@
     {
       "id": "visitsicily",
       "status": "ok: 33",
-      "fetched_at": "2026-12-26T18:17:47Z",
+      "fetched_at": "2026-12-27T03:26:44Z",
       "license": "—",
       "attribution": "Visit Sicily – Regione Siciliana",
       "url": "https://www.visitsicily.info"
     },
     {
       "id": "comune",
-      "status": "ok: 13",
-      "fetched_at": "2026-12-26T18:17:47Z",
+      "status": "ok: 12",
+      "fetched_at": "2026-12-27T03:26:44Z",
       "license": "—",
       "attribution": "Siti ufficiali dei Comuni siciliani",
       "url": "https://docs.italia.it/italia/piano-triennale-ict/codice-amministrazione-digitale-docs/it/v2026-04-20/_rst/capo5_sezione1_art52.html"
@@ -37,7 +37,7 @@
     {
       "id": "eventiesagre",
       "status": "skipped: no key",
-      "fetched_at": "2026-12-26T18:17:47Z",
+      "fetched_at": "2026-12-27T03:26:44Z",
       "license": "—",
       "attribution": "eventiesagre.it",
       "url": "https://www.eventiesagre.it"
@@ -45,7 +45,7 @@
     {
       "id": "ticketmaster",
       "status": "skipped: no key",
-      "fetched_at": "2026-12-26T18:17:47Z",
+      "fetched_at": "2026-12-27T03:26:44Z",
       "license": "Ticketmaster ToS",
       "attribution": "Ticketmaster",
       "url": "https://www.ticketmaster.it"
@@ -55,7 +55,7 @@
     "restaurant": 5714,
     "bar": 3809,
     "nightlife": 49,
-    "event": 49,
+    "event": 48,
     "attraction": 7314,
     "discover": 1192
   },
