@@ -1,0 +1,606 @@
+{
+ "_nota": "Generato da execution/tools/find_comuni_feeds.py (SOP 01 §4e). Non modificare a mano.",
+ "checked_at": "2026-12-26",
+ "sites": [
+  {
+   "comune_id": "aci-bonaccorsi",
+   "host": "www.comune.acibonaccorsi.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "aci-castello",
+   "host": "www.comune.acicastello.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "aci-catena",
+   "host": "www.comune.acicatena.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "adrano",
+   "host": "www.comune.adrano.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "ali",
+   "host": "www.comune.ali.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "aliminusa",
+   "host": "www.comune.aliminusa.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "antillo",
+   "host": "www.comune.antillo.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "balestrate",
+   "host": "www.comune.balestrate.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "bolognetta",
+   "host": "www.comune.bolognetta.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "bompensiere",
+   "host": "www.comune.bompensiere.cl.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "bronte",
+   "host": "www.comune.bronte.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "buccheri",
+   "host": "www.comune.buccheri.sr.it",
+   "crawl_delay": 2.0
+  },
+  {
+   "comune_id": "caccamo",
+   "host": "www.comune.caccamo.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "caltavuturo",
+   "host": "www.comune.caltavuturo.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "campobello-di-mazara",
+   "host": "www.comune.campobellodimazara.tp.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "campofelice-di-fitalia",
+   "host": "www.comune.campofelicedifitalia.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "campofelice-di-roccella",
+   "host": "www.comune.campofelicediroccella.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "campofiorito",
+   "host": "www.comune.campofiorito.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "camporotondo-etneo",
+   "host": "www.comune.camporotondoetneo.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "capaci",
+   "host": "www.comune.capaci.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "capri-leone",
+   "host": "www.comune.caprileone.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "carlentini",
+   "host": "www.comune.carlentini.sr.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "casalvecchio-siculo",
+   "host": "www.comune.casalvecchiosiculo.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "cassaro",
+   "host": "www.comune.cassaro.sr.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "casteldaccia",
+   "host": "www.comune.casteldaccia.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "castell-umberto",
+   "host": "www.comune.castellumberto.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "castellana-sicula",
+   "host": "www.comune.castellana-sicula.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "castelmola",
+   "host": "www.comune.castelmola.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "castiglione-di-sicilia",
+   "host": "www.comune.castiglionedisicilia.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "castronovo-di-sicilia",
+   "host": "www.comune.castronovodisicilia.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "castroreale",
+   "host": "www.comune.castroreale.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "cefala-diana",
+   "host": "www.comune.cefaladiana.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "cefalu",
+   "host": "www.comune.cefalu.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "cerda",
+   "host": "www.comune.cerda.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "cesaro",
+   "host": "www.comune.cesaro.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "chiusa-sclafani",
+   "host": "www.comune.chiusasclafani.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "collesano",
+   "host": "www.comune.collesano.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "comiso",
+   "host": "www.comune.comiso.rg.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "contessa-entellina",
+   "host": "www.comune.contessaentellina.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "corleone",
+   "host": "www.comune.corleone.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "falcone",
+   "host": "www.comune.falcone.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "favara",
+   "host": "www.comune.favara.ag.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "ferla",
+   "host": "www.comune.ferla.sr.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "ficarra",
+   "host": "www.comune.ficarra.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "fiumedinisi",
+   "host": "www.comune.fiumedinisi.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "fondachelli-fantina",
+   "host": "www.comune.fondachellifantina.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "forza-d-agro",
+   "host": "www.comune.forzadagro.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "francavilla-di-sicilia",
+   "host": "www.comune.francavilladisicilia.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "furci-siculo",
+   "host": "www.comune.furcisiculo.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "gibellina",
+   "host": "www.comune.gibellina.tp.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "godrano",
+   "host": "www.comune.godrano.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "graniti",
+   "host": "www.comune.graniti.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "isola-delle-femmine",
+   "host": "www.comune.isoladellefemmine.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "itala",
+   "host": "www.comune.itala.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "lercara-friddi",
+   "host": "www.comune.lercarafriddi.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "letojanni",
+   "host": "www.comune.letojanni.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "licata",
+   "host": "www.comune.licata.ag.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "limina",
+   "host": "www.comune.limina.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "linguaglossa",
+   "host": "www.comune.linguaglossa.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "mandanici",
+   "host": "www.comune.mandanici.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "marianopoli",
+   "host": "www.comune.marianopoli.cl.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "marineo",
+   "host": "www.comune.marineo.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "mazzarra-sant-andrea",
+   "host": "www.comune.mazzarrasantandrea.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "mazzarrone",
+   "host": "www.comune.mazzarrone.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "mezzojuso",
+   "host": "www.comune.mezzojuso.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "milena",
+   "host": "www.comune.milena.cl.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "monreale",
+   "host": "www.comune.monreale.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "montagnareale",
+   "host": "www.comune.montagnareale.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "montedoro",
+   "host": "www.comune.montedoro.cl.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "monterosso-almo",
+   "host": "www.comune.monterossoalmo.rg.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "motta-camastra",
+   "host": "www.comune.mottacamastra.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "naro",
+   "host": "www.comune.naro.ag.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "nicolosi",
+   "host": "www.comune.nicolosi.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "nicosia",
+   "host": "www.comune.nicosia.en.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "pace-del-mela",
+   "host": "www.comune.pacedelmela.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "pagliara",
+   "host": "www.comune.pagliara.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "partinico",
+   "host": "www.comune.partinico.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "petrosino",
+   "host": "www.comune.petrosino.tp.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "pettineo",
+   "host": "www.comune.pettineo.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "pietraperzia",
+   "host": "www.comune.pietraperzia.en.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "pollina",
+   "host": "www.comune.pollina.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "priolo-gargallo",
+   "host": "www.comune.priologargallo.sr.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "raddusa",
+   "host": "www.comune.raddusa.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "ragalna",
+   "host": "www.comune.ragalna.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "ramacca",
+   "host": "www.comune.ramacca.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "ravanusa",
+   "host": "www.comune.ravanusa.ag.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "reitano",
+   "host": "www.comune.reitano.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "ribera",
+   "host": "www.comune.ribera.ag.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "riposto",
+   "host": "www.comune.riposto.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "roccafiorita",
+   "host": "www.comune.roccafiorita.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "roccalumera",
+   "host": "www.comune.roccalumera.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "roccella-valdemone",
+   "host": "www.comune.roccellavaldemone.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "rodi-milici",
+   "host": "www.comune.rodimilici.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "sambuca-di-sicilia",
+   "host": "www.comune.sambucadisicilia.ag.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "san-marco-d-alunzio",
+   "host": "www.comune.sanmarcodalunzio.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "san-mauro-castelverde",
+   "host": "www.comune.sanmaurocastelverde.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "san-michele-di-ganzaria",
+   "host": "www.comune.sanmichelediganzaria.ct.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "san-piero-patti",
+   "host": "www.comune.sanpieropatti.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "san-salvatore-di-fitalia",
+   "host": "www.comune.sansalvatoredifitalia.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "san-teodoro",
+   "host": "www.comune.santeodoro.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "sant-agata-di-militello",
+   "host": "www.comune.santagatadimilitello.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "santa-croce-camerina",
+   "host": "www.comune.santa-croce-camerina.rg.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "santa-ninfa",
+   "host": "www.comune.santaninfa.tp.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "scaletta-zanclea",
+   "host": "www.comune.scalettazanclea.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "sclafani-bagni",
+   "host": "www.comune.sclafanibagni.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "solarino",
+   "host": "www.comune.solarino.sr.it",
+   "crawl_delay": 2.0
+  },
+  {
+   "comune_id": "spadafora",
+   "host": "www.comune.spadafora.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "sperlinga",
+   "host": "www.comune.sperlinga.en.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "sutera",
+   "host": "www.comune.sutera.cl.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "terme-vigliatore",
+   "host": "www.comune.termevigliatore.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "terrasini",
+   "host": "www.comune.terrasini.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "tortorici",
+   "host": "www.comune.tortorici.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "trappeto",
+   "host": "www.comune.trappeto.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "venetico",
+   "host": "www.comune.venetico.me.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "ventimiglia-di-sicilia",
+   "host": "www.comune.ventimigliadisicilia.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "vicari",
+   "host": "www.comune.vicari.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "villabate",
+   "host": "www.comune.villabate.pa.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "villafranca-sicula",
+   "host": "www.comune.villafrancasicula.ag.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "villalba",
+   "host": "www.comune.villalba.cl.it",
+   "crawl_delay": 0.0
+  },
+  {
+   "comune_id": "villarosa",
+   "host": "www.comune.villarosa.en.it",
+   "crawl_delay": 0.0
+  }
+ ]
+}
