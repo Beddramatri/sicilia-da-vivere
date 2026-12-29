@@ -33,5 +33,5 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, directory=str(SITE)))
-    print(f"Sicilia da vivere -> http://localhost:{port}/", flush=True)
+    print(f"Beddra Matri -> http://localhost:{port}/", flush=True)
     srv.serve_forever()

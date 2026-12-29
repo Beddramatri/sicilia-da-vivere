@@ -13,6 +13,7 @@ Ordine fisso. Ogni passo scrive SOLO in `/.tmp/`; solo `build` + `validate` tocc
 | 3 | `fetch_wikidata.py` | Wikidata | `wikidata_places.json` | No: si procede senza, con `status: "error"` in `meta.sources` (la soglia attraction di SOP 03 può poi bloccare la promozione) |
 | 3b | `fetch_images.py` | Commons API | `images.json` | No: senza metadati, tutte le immagini Commons diventano `null` |
 | 4 | `fetch_events.py` | Visit Sicily, siti dei Comuni, eventiesagre, Wikidata, Ticketmaster (se chiave); usa `comuni.json` | `events.json` | No (ogni adattatore indipendente) |
+| 4b | `fetch_texts.py` | Wikipedia it/en, collegamenti di Wikidata (SOP 01 §6) | `texts.json` | No: restano le descrizioni brevi |
 | 5 | `build.py` | tutti i file sopra + `architecture/category_mapping.json` | `/.tmp/data/` | Sì |
 | 6 | `validate.py` | `/.tmp/data/` | report | **Sì**: se fallisce, `/data/` NON viene sostituito |
 | 7 | promozione | `/.tmp/data/` → `/data/` | — | — |

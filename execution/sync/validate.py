@@ -76,8 +76,12 @@ def validate(d: Path, previous_meta: Path | None = None) -> list[str]:
                 errs.append(f"{rid}: evento passato")
             if is_ev and r.get("event") and not set(r["event"].get("types") or []) <= EVENT_TYPES:
                 errs.append(f"{rid}: tipo di evento sconosciuto")
-            if r["source"].get("id") == "comune" and (r.get("description") or r.get("image")):
-                errs.append(f"{rid}: dai siti dei Comuni solo fatti, mai testi o foto")
+            ts = r.get("text_source")
+            if r["source"].get("id") == "comune" and (r.get("image") or (r.get("description") and not ts)):
+                errs.append(f"{rid}: dai siti dei Comuni mai foto, e testi solo con la fonte")
+            if ts and not (ts.get("name") and ts.get("url") and all(u.startswith("https://") for u in ts["url"].values())
+                           and set(ts["url"]) <= set(r.get("description") or {}) and (ts.get("license") or ts["name"] != "Wikipedia")):
+                errs.append(f"{rid}: text_source incompleta")
             desc = r.get("description")
             if desc is not None and (not isinstance(desc, dict) or not desc or not set(desc) <= {"it", "en"}
                                      or not all(isinstance(v, str) and v.strip() for v in desc.values())):

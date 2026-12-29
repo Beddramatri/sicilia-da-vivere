@@ -8,13 +8,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from build import (ComuneIndex, build, classify_osm, event_is_past, osm_is_closed,  # noqa: E402
+from build import (ComuneIndex, build, classify_osm, event_is_past, osm_is_closed, osm_details,  # noqa: E402
                    subcategory_osm)
 from comuni_events import event_types, is_administrative, parse_dates, parse_feed, parse_page  # noqa: E402
 from common import load_mapping, parse_point, slugify  # noqa: E402
 from fetch_comuni import norm_sigla  # noqa: E402
 from fetch_events import next_occurrence, parse_month_day, vs_date, vs_normalize  # noqa: E402
 from fetch_images import filename_from_url, strip_html  # noqa: E402
+from fetch_texts import article_key, shorten  # noqa: E402
 
 REF = dt.date(2026, 12, 8)
 M = load_mapping()
@@ -148,9 +149,20 @@ class TestComuniEvents(unittest.TestCase):
         self.assertEqual((r["start"], r["end"]), ("2027-01-03T20:00:00", "2027-01-03T21:15:00"))
         self.assertEqual(r["venue"], "Santuario di Sant\u2019Angelo")
         self.assertEqual(r["source_id"], "licata-concerto")
-        self.assertIsNone(r["summary"])
+        self.assertIsNone(r["summary"])  # "Marce" è troppo corto per essere una descrizione
         self.assertIsNone(r["image"])
         self.assertEqual(r["types"], ["feste", "cultura"])
+
+    def test_page_text(self):  # D29
+        head = "dal 03 Gennaio 2027 al 03 Gennaio 2027 Esecuzione di marce sinfoniche in piazza"
+        cos = '<section id="cos-e"><h2>Cos\u2019è</h2><p>La banda suona in piazza Progresso dalle ore 20. Ingresso libero.</p></section>'
+        p = self.page(head=head) + cos
+        r = parse_page(p, self.URL, "Concerto di Natale", self.COM)
+        self.assertEqual(r["summary"], "Esecuzione di marce sinfoniche in piazza. La banda suona in piazza Progresso dalle ore 20. Ingresso libero.")
+        for note in ("Tutti i diritti riservati", "\u00a9 Comune di Licata", "&copy; 2026 Comune di Licata"):
+            self.assertIsNone(parse_page(p + note, self.URL, "Concerto di Natale", self.COM)["summary"], note)
+        _, by_c, _, _ = build([self.COM], [], [], {"events": [{**r, "coord_source": "town"}]}, M, REF)
+        self.assertEqual(by_c["licata"][0]["text_source"], {"name": "Comune di Licata", "license": None, "url": {"it": self.URL}})
 
     def test_dates(self):
         d = lambda cal, head="": parse_dates(self.page(cal=cal), head)  # noqa: E731
@@ -195,6 +207,39 @@ class TestComuniEvents(unittest.TestCase):
         xml = "<rss>" + it(self.URL, new) + it(self.URL + "vecchio/", old) + it("https://altro.it/eventi/x/", new) \
             + it("https://comune.licata.ag.it/novita/x/", new) + it("https://comune.licata.ag.it/eventi/y/", "")
         self.assertEqual(parse_feed(xml, "www.comune.licata.ag.it", REF), {self.URL: "A \u2013 B"})
+
+
+class TestTexts(unittest.TestCase):  # D29
+    def test_shorten(self):
+        self.assertIsNone(shorten("Corto."))
+        t = "Il duomo di Enna ( ) è la chiesa più grande della città. Fu costruito nel 1307 da Eleonora d'Angiò. " + "Terza frase molto lunga " * 30
+        self.assertEqual(shorten(t, 120), "Il duomo di Enna è la chiesa più grande della città. Fu costruito nel 1307 da Eleonora d'Angiò.")
+        self.assertEqual(shorten("Palermo (AFI: /paˈlɛrmo/; in siciliano Palermu, Paleimmu (raro)) è un comune italiano della Sicilia."),
+                         "Palermo è un comune italiano della Sicilia.")
+        self.assertIn("(PA)", shorten("Il castello di Maredolce (PA) si trova nel quartiere Brancaccio di Palermo."))
+        self.assertIn("S. Giovanni", shorten("La chiesa di S. Giovanni si trova nel centro storico di Ragusa. Altro testo qui."))
+        self.assertTrue(shorten("parola " * 100, 100).endswith("…"))
+
+    def test_article_key(self):
+        self.assertEqual(article_key("https://it.wikipedia.org/wiki/Duomo_di_Enna"), "it:Duomo di Enna")
+        self.assertEqual(article_key("it:Museo d'arte islamica (Palermo)"), "it:Museo d'arte islamica (Palermo)")
+        self.assertIsNone(article_key("de:Ätna"))
+        self.assertIsNone(article_key(None))
+
+    def test_details(self):
+        self.assertEqual(osm_details({"cuisine": "pizza;italian", "outdoor_seating": "yes", "takeaway": "no", "wheelchair": "limited"}),
+                         {"cuisine": ["pizza", "italian"], "has": ["outdoor", "wheelchair_limited"]})
+        self.assertEqual(osm_details({"natural": "beach", "surface": "sand"}), {"has": ["sand"]})
+        self.assertEqual(osm_details({"natural": "peak", "ele": "1979"}), {"ele": 1979})
+        self.assertEqual(osm_details({"delivery": "Mo-Sa 08:00-14:00", "name": "x"}), {})  # mai indovinare
+
+    def test_wiki_text_has_source(self):
+        osm = [{"type": "node", "id": 5, "lat": 38.116, "lon": 13.362, "tags": {"name": "Museo", "tourism": "museum", "wikipedia": "it:Museo X"}}]
+        art = {"it:Museo X": {"text": "Testo del museo.", "url": "https://it.wikipedia.org/wiki/Museo_X"}}
+        _, by_c, _, _ = build(COMUNI, osm, [], {"events": []}, M, REF, articles=art)
+        r = by_c["palermo"][0]
+        self.assertEqual(r["description"], {"it": "Testo del museo."})
+        self.assertEqual((r["text_source"]["name"], r["text_source"]["license"], list(r["text_source"]["url"])), ("Wikipedia", "CC BY-SA 4.0", ["it"]))
 
 
 class TestBuild(unittest.TestCase):

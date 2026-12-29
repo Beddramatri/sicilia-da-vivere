@@ -1,15 +1,23 @@
-// Sicilia da vivere — PWA v2 (SOP 04). Dipendenze: MapLibre GL (globale `maplibregl`), hours.js.
+// Beddra Matri — PWA v3 (SOP 04). Dipendenze: MapLibre GL (globale `maplibregl`), hours.js.
 // Sicurezza: i testi delle fonti esterne entrano nel DOM SOLO via textContent; i link solo se http(s).
 import { openState } from "./hours.js";
+import { createAnnuzza } from "./annuzza-ui.js";
 import { makeTrip, swapStop, leg, TASTES, AGES, MOVES, BUDGETS, SPEND, MAX_DAYS } from "./planner.js";
 
 const DATA = "data/";
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
-const CATS = ["restaurant", "bar", "nightlife", "event", "attraction", "discover"];
+const CATS = ["restaurant", "bar", "event", "nightlife", "attraction", "discover"]; // ordine: SOP 04, D32
 const CAT_COLOR = {
-  restaurant: "#C2410C", bar: "#B7791F", nightlife: "#7C3AED",
-  event: "#DB2777", attraction: "#015EA1", discover: "#15803D",
+  restaurant: "#990100", bar: "#F8A81B", nightlife: "#990100",
+  event: "#F8A81B", attraction: "#0080C7", discover: "#3FA535",
 };
+// identità Beddra Matri (SOP 04, D28): palette e maiolica di ogni categoria, palette di ogni schermata
+const CAT_PAL = { restaurant: "red", bar: "yellow", nightlife: "red", event: "yellow", attraction: "blue", discover: "green" };
+const CAT_TILE = { restaurant: "sarde", bar: "agrume", nightlife: "stella", event: "sole", attraction: "arco", discover: "etna" };
+const PAL = { fav: "red", plan: "red", trip: "red", map: "yellow", comune: "yellow", list: "yellow", detail: "yellow", ask: "green", q: "green", new: "green", me: "green" };
+// ordine studiato: due maioliche vicine non hanno mai lo stesso sfondo, nemmeno tra l'ultima e la prima (SOP 04, D30)
+const STRIP = ["etna", "trinacria", "ruota", "agrume", "sarde", "foglia", "ficudinnia", "petali", "chiesa", "ombrellone",
+  "carretto", "stella", "cerchi", "sole", "onde", "punti", "luna", "fiore", "quadrifoglio", "rosa"];
 const ICON = { // path SVG (stroke), ispirati alle icone del Figma
   restaurant: "M4 6.5c5-3.3 11-3.3 16 0L12 21zM8 9.5h.01M12.5 12.5h.01M15.5 8.8h.01",
   bar: "M5 4h14l-7 8.5zM12 12.5V20M8 20h8",
@@ -18,6 +26,7 @@ const ICON = { // path SVG (stroke), ispirati alle icone del Figma
   attraction: "M4 21V9l2-1V4h2.5v2h2V4h3v2h2V4H18v4l2 1v12zM10 21v-4a2 2 0 0 1 4 0v4",
   discover: "M12 3 6.5 11h3L5 17h14l-4.5-6h3zM12 17v4",
   back: "M15 5l-7 7 7 7",
+  share: "M12 15V4M8 7.5l4-4 4 4M7 11H5v9h14v-9h-2",
   clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
   pin: "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
   phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",
@@ -38,17 +47,17 @@ const ICON = { // path SVG (stroke), ispirati alle icone del Figma
   near: "M12 2v3m0 14v3M2 12h3m14 0h3M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z",
 };
 // i 9 capoluoghi: pin sulla sagoma; lato dell'etichetta scelto per non sovrapporle
-const CAPOLUOGHI = { palermo: "r", trapani: "b", agrigento: "b", caltanissetta: "l", enna: "t",
-  catania: "l", messina: "l", siracusa: "l", ragusa: "b" };
+const CAPOLUOGHI = { palermo: "st", trapani: "sl", agrigento: "sbe", caltanissetta: "sl", enna: "st",
+  catania: "sr", messina: "ste", siracusa: "sr", ragusa: "sr" };
 const NEAR_KM = 12, NEAR_MAX = 6, PAGE = 50;
 
 // SOP 07: la community di prova esiste solo in locale; i suoi file non vengono pubblicati (assemble_site.py)
 const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
-let community = null;
+let community = null, annuzza = null;
 
 const S = {
-  lang: "it", t: {}, meta: null, comuni: [], byId: new Map(), shape: null,
-  cache: new Map(), favs: [], trip: null, form: null, near: null, nearCat: "all", mapCat: "all", town: null,
+  lang: "it", t: {}, meta: null, comuni: [], byId: new Map(), shape: null, brand: null,
+  cache: new Map(), favs: [], trip: null, form: null, near: null, nearCat: "all", mapCat: "all",
   shown: new Map(), scroll: new Map(),
 };
 
@@ -67,15 +76,45 @@ const el = (tag, attrs = {}, ...kids) => {
   return n;
 };
 const NS = "http://www.w3.org/2000/svg";
-const svg = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+const svg = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v); return n; };
 const icon = (name) => { const s = svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }); s.append(svg("path", { d: ICON[name] || "" })); return s; };
+// maioliche e logo originali del brand: disegnati una volta come <symbol>, i colori arrivano dalle variabili CSS --m, --l
+function setupBrand() {
+  if (!S.brand) return;
+  S.brand.tiles.arco = S.brand.tiles.carretto.map(([, d], i) => ["bcacbaaccccc"[i], d]); // Attrazioni: stesso disegno, colori scelti dall'utente (D35)
+  const box = svg("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute" });
+  const add = (id, viewBox, paths) => { const s = svg("symbol", { id, viewBox }); paths.forEach(([r, d], i) => s.append(svg("path", { class: `m-${r}${i || !id.startsWith("t-") ? "" : " m-bg"}`, d }))); box.append(s); };
+  for (const [k, p] of Object.entries(S.brand.tiles)) add(`t-${k}`, "0 0 100 100", p);
+  const g = S.brand.logo;
+  add("logo", `0 0 ${g.w} ${g.h}`, g.p); add("mark", g.box.join(" "), g.mark.map((i) => g.p[i]));
+  document.body.append(box, strip("band band-top", 0), strip("band band-bottom", 10));
+}
+const use = (id, viewBox, cls, name) => { const s = svg("svg", { viewBox, class: cls, "data-t": name, "aria-hidden": "true", preserveAspectRatio: cls.startsWith("motif") ? "xMidYMid slice" : "xMidYMid meet" }); s.append(svg("use", { href: `#${id}` })); return s; };
+const catTile = (cat) => (S.brand && CAT_TILE[cat] ? use(`t-${CAT_TILE[cat]}`, "0 0 100 100", `motif p-${CAT_PAL[cat]}`, CAT_TILE[cat]) : icon(cat));
+const logo = (mark) => { const g = S.brand?.logo; return g ? use(mark ? "mark" : "logo", mark ? `0 0 ${g.box[2]} ${g.box[3]}` : `0 0 ${g.w} ${g.h}`, "logo") : null; };
+function strip(cls, from) { // fascia di maioliche dei manifesti
+  const s = svg("svg", { viewBox: "0 0 4000 100", preserveAspectRatio: "xMinYMid slice", class: cls, "aria-hidden": "true" });
+  for (let i = 0; i < 40; i++) s.append(svg("use", { href: `#t-${STRIP[(i + from) % 20]}`, x: i * 100, y: 0, width: 100, height: 100 }));
+  return s;
+}
+/** testata a manifesto: le prime righe della schermata su colore pieno */
+function poster(nodes) {
+  const box = nodes.length === 1 && nodes[0].classList.contains("info") ? nodes[0] : null, list = box ? [...box.children] : nodes;
+  const n = list.findIndex((x) => !x.matches(".topline, .seg, h1, .list-sub, .hero-kicker, .hero-sub, .c-scn"));
+  const k = n < 0 ? list.length : n;
+  if (!k) return nodes;
+  return [el("header", { class: "poster" }, list.slice(0, k)), ...(box ? [box] : list.slice(k))];
+}
 const safeUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; } };
 const fold = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const fmt = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 const t = (path, vars) => {
   const v = path.split(".").reduce((o, k) => (o ? o[k] : undefined), S.t);
-  return typeof v === "string" ? (vars ? fmt(v, vars) : v) : v ?? path;
+  if (typeof v !== "string") return v ?? path;
+  const s = vars ? fmt(v, vars) : v;
+  return vars && S.lang === "it" ? s.replace(/ a (?=[AÀ])/g, " ad ") : s; // "ad Agrigento"
 };
+const ad = (s, name) => (S.lang === "it" && /^[AÀ]/.test(name) ? `${s}d` : s); // "Eventi ad Agrigento"
 const num = (n) => n.toLocaleString(S.lang === "it" ? "it-IT" : "en-GB");
 const km = (a, b, c, d) => {
   const r = Math.PI / 180, dl = (c - a) * r, dn = (d - b) * r;
@@ -94,7 +133,7 @@ const fmtDate = (iso, withTime) => {
 };
 const subLabel = (r) => {
   if (!r.subcategory) return null;
-  return (S.t.sub || {})[r.subcategory] || r.subcategory.replace(/_/g, " ");
+  return (S.t.sub || {})[r.subcategory] || (S.t.cuisine || {})[r.subcategory] || r.subcategory.replace(/_/g, " ");
 };
 const total = (c) => Object.values(c.counts || {}).reduce((a, b) => a + b, 0);
 const fetchJSON = async (path) => {
@@ -154,15 +193,15 @@ const backOr = (fallback) => () => { if (history.length > 1) history.back(); els
 let renderSeq = 0;
 async function render() {
   const r = route(), seq = ++renderSeq;
-  document.body.className = `r-${r.name}`;
-  const tab = { map: "map", fav: "trip", plan: "trip", trip: "trip", ask: "ask", q: "ask", new: "ask", me: "", info: "", priv: "", set: "" }[r.name] ?? "home";
+  document.body.className = `r-${r.name} p-${PAL[r.name] || "blue"}`;
+  const tab = { map: "map", comune: "map", list: "map", detail: "map", fav: "trip", plan: "trip", trip: "trip", ask: "ask", q: "ask", new: "ask", me: "", info: "", priv: "", set: "" }[r.name] ?? "home";
   document.querySelectorAll(".tabbar a").forEach((a) => {
     if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
   const isMap = r.name === "map";
   $("#map-screen").hidden = !isMap;
   $("#view").hidden = isMap;
-  if (isMap) return showMap(r);
+  if (isMap) { $("#view").replaceChildren(); return showMap(r); }
   let nodes;
   try {
     setStatus(null);
@@ -173,7 +212,8 @@ async function render() {
     nodes = [el("div", { class: "empty", text: t("load_error") })];
   }
   if (seq !== renderSeq) return; // nel frattempo l'utente ha cambiato pagina
-  $("#view").replaceChildren(...[nodes].flat());
+  nodes = [nodes].flat().filter(Boolean);
+  $("#view").replaceChildren(...(r.name === "home" ? nodes : poster(nodes)));
   scrollTo(0, S.scroll.get(location.hash) || 0);
 }
 
@@ -182,41 +222,27 @@ async function render() {
 function topline(fallback) {
   return el("div", { class: "topline" },
     fallback ? el("button", { type: "button", class: "icon-btn", "aria-label": t("back"), onclick: backOr(fallback) }, icon("back")) : null,
-    el("span", { class: "brand-small", text: t("app_title") }));
+    brand());
 }
+const brand = () => el("a", { class: "brand", href: "#" }, logo(true), el("span", {}, el("b", { text: t("app_title") }), el("small", { text: t("byline") })));
 
 function viewHome() {
   const updated = S.meta ? t("footer_updated", { d: fmtDate(S.meta.generated_at.slice(0, 10)) }) : "";
-  const panel = el("section", { class: "town-panel", "aria-live": "polite" });
-  const paint = () => { // città scelta: nome e 6 categorie subito sotto la mappa
-    const c = S.byId.get(S.town);
-    isl.mark(c);
-    panel.replaceChildren(...(c ? [
-      el("h2", {}, el("a", { href: `#c=${encodeURIComponent(c.id)}`, text: c.name }), c.provincia ? el("small", { text: ` ${c.provincia}` }) : null),
-      tiles(c), townLinks(c)] : [el("p", { class: "hint", text: t("home_hint") })]));
-  };
-  const pick = (c) => {
-    S.town = c.id; paint();
-    const inp = $(".search input"); if (inp) inp.value = c.name;
-    panel.scrollIntoView({ block: "nearest" });
-  };
-  const isl = island(pick);
-  paint();
+  const pick = (c) => go(`#map&c=${encodeURIComponent(c.id)}`); // D30: la città si apre nella Mappa
   return [
-    el("h1", { class: "home-title", text: t("app_title") }),
-    searchBox({ onpick: pick, value: S.byId.get(S.town)?.name }),
-    isl.node, panel,
+    topline(), el("h1", { class: "sr-only", text: t("app_title") }),
+    searchBox({ onpick: pick }), island(pick), el("p", { class: "hint", text: t("home_hint") }),
     el("div", { class: "pills" },
       el("a", { class: "pill pill-blue", href: "#near" }, icon("near"), t("near_me")),
-      el("a", { class: "pill pill-sun", href: "#ev" }, icon("event"), t("events_sicily"))),
+      el("a", { class: "pill pill-white", href: "#ev" }, icon("event"), t("events_sicily"))),
     el("p", { class: "updated", text: updated }),
   ];
 }
 
-/** sagoma cliccabile: restituisce il nodo e mark(comune) per evidenziare la città scelta */
+/** sagoma cliccabile */
 function island(onpick) {
   const wrap = el("div", { class: "island" });
-  if (!S.shape) return { node: wrap, mark() {} };
+  if (!S.shape) return wrap;
   const { bbox: [x0, , x1, y1], k, w, h, d } = S.shape;
   const sx = w / ((x1 - x0) * k);
   const P = (c) => [(c.lon - x0) * k * sx, (y1 - c.lat) * sx];
@@ -236,10 +262,14 @@ function island(onpick) {
     const c = S.byId.get(id); if (!c) continue;
     const [x, y] = P(c);
     const g = svg("g", { class: "pin", tabindex: "0", role: "link", "aria-label": c.name, transform: `translate(${x.toFixed(1)},${y.toFixed(1)})` });
-    g.append(svg("circle", { class: "hit", cx: 0, cy: -30, r: 34 }),
-      svg("path", { d: "M0,0c0,0-21-19-21-36a21,21 0 0 1 42,0C21-19 0,0 0,0zM0-43a7,7 0 1 0 .01,0" }));
-    const pos = { r: [30, -26, "start"], l: [-30, -26, "end"], b: [0, 34, "middle"], t: [0, -70, "middle"] }[side];
-    const label = svg("text", { x: pos[0], y: pos[1], "text-anchor": pos[2] }); label.textContent = c.name;
+    g.append(svg("circle", { class: "hit", cx: 0, cy: -14, r: 34 }),
+      svg("path", { transform: "scale(.55)", d: "M0,0c0,0-21-19-21-36a21,21 0 0 1 42,0C21-19 0,0 0,0zM0-43a7,7 0 1 0 .01,0" }));
+    // testo bianco con contorno rosso sottile, staccato dal punto (D34)
+    const pos = { sl: [-25, -6, "end"], st: [0, -46, "middle"], sbe: [6, 42, "end"], sr: [25, -6, "start"], ste: [14, -46, "end"] }[side];
+    const label = svg("text", { x: pos[0], y: pos[1], "text-anchor": pos[2] });
+    const tw = c.name.length * 18; // anche il nome risponde al mouse e al dito, non solo il punto
+    g.prepend(svg("rect", { class: "hit", x: pos[0] - { start: 0, middle: tw / 2, end: tw }[pos[2]], y: pos[1] - 32, width: tw, height: 44 }));
+    label.textContent = c.name;
     g.append(label);
     const open = () => onpick(c);
     g.addEventListener("click", (e) => { e.stopPropagation(); open(); });
@@ -253,17 +283,8 @@ function island(onpick) {
     const best = pts.reduce((a, b) => (d(b) < d(a) ? b : a));
     if (d(best) <= 60) onpick(best.c);
   });
-  const sel = svg("g", { class: "sel" }); s.append(sel);
-  const mark = (c) => {
-    sel.replaceChildren();
-    const o = c && pts.find((x) => x.c.id === c.id); if (!o) return;
-    sel.append(svg("circle", { cx: o.x, cy: o.y, r: 15 }));
-    if (CAPOLUOGHI[c.id]) return; // ha già il nome accanto
-    const side = o.x < w * .2 ? "start" : o.x > w * .8 ? "end" : "middle";
-    const tx = svg("text", { x: o.x, y: o.y - 28, "text-anchor": side }); tx.textContent = c.name; sel.append(tx);
-  };
   wrap.append(s, el("span", { class: "island-credit", text: t("osm_short") }));
-  return { node: wrap, mark };
+  return wrap;
 }
 
 // onpick: usa il comune scelto invece di aprirne la pagina (schermata itinerario)
@@ -302,19 +323,19 @@ function searchBox({ onpick, onedit, value, label = t("where_to") } = {}) {
 const tiles = (c) => el("nav", { class: "tiles", "aria-label": c.name }, CATS.map((cat) => {
   const n = c.counts?.[cat] || 0;
   return el("a", { class: "tile", href: n ? `#c=${encodeURIComponent(c.id)}&cat=${cat}` : null, "aria-disabled": n ? null : "true" },
-    icon(cat), el("b", { text: t(`cat.${cat}`) }), el("small", { text: num(n) }));
+    catTile(cat), el("b", { text: t(`cat.${cat}`) }), el("small", { text: num(n) }));
 }));
-const townLinks = (c) => el("div", { class: "below" }, el("a", { class: "pill pill-white", href: `#map&c=${encodeURIComponent(c.id)}` }, t("see_on_map")),
+const townLinks = (c) => el("div", { class: "below" }, el("a", { class: "pill pill-blue", href: `#map&c=${encodeURIComponent(c.id)}` }, t("see_on_map")),
   community ? el("a", { class: "pill pill-white", href: `#ask&c=${encodeURIComponent(c.id)}` }, icon("chat"), community.label()) : null);
 
-function viewComune({ c: id }) {
+async function viewComune({ c: id }) {
   const c = S.byId.get(id);
   return [
     topline("#"),
-    el("p", { class: "hero-kicker", text: t("discover_in") }),
+    el("p", { class: "hero-kicker", text: ad(t("discover_in"), c.name) }),
     el("h1", { class: "hero-name", text: c.name }),
     el("p", { class: "hero-sub", text: [t("places_count", { n: num(total(c)) }), c.provincia].filter(Boolean).join(" · ") }),
-    tiles(c), townLinks(c),
+    el("section", { class: "town-text" }, await townIntro(c)), tiles(c), townLinks(c),
   ];
 }
 
@@ -331,9 +352,9 @@ function cardList(recs, key, opts = {}) {
 
 function card(r, { showTown = false, dist: withDist = false } = {}) {
   const dist = withDist ? r._d : null;
-  const thumb = el("div", { class: "thumb", style: `--c:${CAT_COLOR[r.category]}` });
+  const thumb = el("div", { class: "thumb" });
   if (r.image?.url) thumb.append(el("img", { src: r.image.url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" }));
-  else thumb.append(icon(r.category));
+  else thumb.append(catTile(r.category));
   const meta = [el("span", { text: subLabel(r) || t(`cat_one.${r.category}`) })];
   if (r.category === "event" && r.event) meta.push(el("span", { text: fmtDate(r.event.start) }));
   if (showTown) meta.push(el("span", { text: (r._towns || [r.comune_id]).map((id) => S.byId.get(id)?.name).join(", ") }));
@@ -354,24 +375,29 @@ async function viewList({ c: id, cat }) {
   const c = S.byId.get(id);
   return [
     topline(`#c=${encodeURIComponent(id)}`),
-    el("h1", { class: "list-title" }, t("cat_in", { cat: t(`cat.${cat}`) }), el("span", { text: c.name })),
+    el("h1", { class: "list-title" }, ad(t("cat_in", { cat: t(`cat.${cat}`) }), c.name), el("span", { text: c.name })),
     el("p", { class: "list-sub", text: recs.length ? t("results", { n: num(recs.length) }) : t("no_results") }),
     ...cardList(recs, location.hash),
     el("p", { class: "note", text: t("no_ranking_note") }),
   ];
 }
 
-async function viewEvents() {
-  setStatus(t("loading"));
+/** tutti gli eventi in ordine di data; SOP 04: evento in più comuni = una sola voce con l'elenco dei comuni */
+async function allEvents() {
   const ids = S.comuni.filter((c) => c.counts?.event > 0).map((c) => c.id);
   const all = (await Promise.all(ids.map(places))).flat().filter((r) => r.category === "event");
-  const groups = new Map(); // SOP 04: evento in più comuni = una sola voce con l'elenco dei comuni
+  const groups = new Map();
   for (const r of all) {
     const k = `${r.source?.id}|${r.source?.url || r.id}`;
     if (groups.has(k)) groups.get(k)._towns.push(r.comune_id);
     else groups.set(k, { ...r, _towns: [r.comune_id] });
   }
-  const evs = [...groups.values()].sort(byDate);
+  return [...groups.values()].sort(byDate);
+}
+
+async function viewEvents() {
+  setStatus(t("loading"));
+  const evs = await allEvents();
   setStatus(null);
   const cur = EV_TYPES.includes(S.evType) && evs.some((r) => evTypes(r).includes(S.evType)) ? S.evType : "all";
   const pick = (k) => { S.evType = k; S.shown.delete("#ev"); render().then(() => document.querySelector('.chip[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "center" })); };
@@ -405,7 +431,7 @@ function viewNear() {
 
 function chip(key, label, count, current, onpick) {
   return el("button", { type: "button", class: "chip", "aria-pressed": String(current === key), disabled: key !== "all" && !count,
-    onclick: () => onpick(key) }, label, el("span", { class: "n", text: num(count) }));
+    onclick: () => onpick(key) }, CAT_TILE[key] ? catTile(key) : null, label, el("span", { class: "n", text: num(count) }));
 }
 
 function locate() {
@@ -449,9 +475,9 @@ async function viewDetail({ c: cid, p: id }) {
       fav ? el("button", { type: "button", class: "pill pill-blue", text: t("fav_remove"),
         onclick: () => { toggleFav({ id }); history.back(); } }) : null)];
   }
-  const hero = el("div", { class: "d-hero", style: `--c:${CAT_COLOR[r.category]}` });
-  hero.append(r.image?.url ? el("img", { src: r.image.url, alt: r.name, referrerpolicy: "no-referrer" }) : icon(r.category));
-  hero.append(heartBtn(r), el("button", { type: "button", class: "icon-btn", "aria-label": t("back"),
+  const hero = el("div", { class: `d-hero p-${CAT_PAL[r.category]}` });
+  hero.append(r.image?.url ? el("img", { src: r.image.url, alt: r.name, referrerpolicy: "no-referrer" }) : catTile(r.category));
+  hero.append(heartBtn(r), el("button", { type: "button", class: "icon-btn share", "aria-label": t("detail.share"), onclick: () => share(r) }, icon("share")), el("button", { type: "button", class: "icon-btn", "aria-label": t("back"),
     onclick: backOr(`#c=${encodeURIComponent(cid)}&cat=${r.category}`) }, icon("back")));
   const out = [hero];
   if (r.image?.url) {
@@ -462,10 +488,10 @@ async function viewDetail({ c: cid, p: id }) {
       src ? [" · ", el("a", { href: src, target: "_blank", rel: "noopener", text: t("detail.photo_source") })] : null));
   }
 
-  const kind = [t(`cat_one.${r.category}`)];
+  const town = S.byId.get(r.comune_id), kind = [t(`cat_one.${r.category}`)];
   kind.push(...evTypes(r).map((k) => t(`ev_type.${k}`)));
   const sl = subLabel(r); if (sl && sl.toLowerCase() !== kind[0].toLowerCase()) kind.push(sl);
-  const com = S.byId.get(r.comune_id); if (com) kind.push(com.name);
+  if (town) kind.push(town.name);
   const head = el("div", { class: "d-head" }, el("h1", { text: r.name }), el("div", { class: "d-kind", text: kind.join(" · ") }));
   const st = openState(r.opening_hours);
   if (st) head.append(el("div", { class: `d-open ${st}` }, t(st === "open" ? "open_now" : "closed_now"), el("small", { text: t("per_osm") })));
@@ -475,10 +501,14 @@ async function viewDetail({ c: cid, p: id }) {
   const desc = r.description || {}, other = S.lang === "it" ? "en" : "it";
   if (desc[S.lang] || desc[other]) {
     sec.append(el("h2", { text: t("description") }));
+    const shown = desc[S.lang] ? S.lang : other;
     if (desc[S.lang]) sec.append(el("p", { class: "d-desc", text: desc[S.lang] }));
     else sec.append(el("p", { class: "d-desc", lang: other, text: desc[other] }),
       el("p", { class: "d-fallback", text: t("detail.lang_fallback", { lang: t(`lang_names.${other}`) }) }));
+    if (r.text_source?.url?.[shown]) sec.append(textSource(r.text_source, r.text_source.url[shown]));
   }
+  const short = facts(r, town);
+  if (short.length > 1 || !(desc.it || desc.en)) sec.append(el("h2", { text: t("in_short") }), el("p", { class: "d-desc", text: short.join(" ") }));
   const rows = el("ul", { class: "d-rows" });
   const row = (ic, ...content) => rows.append(el("li", {}, icon(ic), el("div", {}, ...content)));
   if (r.event) {
@@ -486,24 +516,18 @@ async function viewDetail({ c: cid, p: id }) {
     row("calendar", s === e || !e ? s : `${s} → ${e}`);
   }
   if (r.opening_hours) row("clock", r.opening_hours, el("small", { text: t("detail.hours_note") }));
-  if (r.address) row("pin", r.address);
+  row("pin", el("a", { href: `#map&c=${encodeURIComponent(cid)}&p=${encodeURIComponent(r.id)}`, text: r.address || town?.name || t("see_on_map") }));
   if (r.contacts?.phone) row("phone", el("a", { href: `tel:${r.contacts.phone.replace(/[^\d+]/g, "")}`, text: r.contacts.phone }));
-  const web = safeUrl(r.contacts?.website);
-  if (web) row("globe", el("a", { href: web, target: "_blank", rel: "noopener nofollow", text: web.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") }));
   sec.append(el("h2", { text: t("information") }), rows);
   if (r.event?.location_precision === "town") sec.append(el("p", { class: "d-warn", text: t("detail.town_precision") }));
 
   const dest = `${r.lat},${r.lon}`;
-  const evUrl = r.category === "event" && r.source?.id !== "wikidata" ? safeUrl(r.source?.url) : null;
+  const wiki = r.text_source?.url, ownPage = !/^(osm|wikidata)/.test(r.source?.id || "");
+  const web = safeUrl(r.contacts?.website) || (ownPage && safeUrl(r.source?.url)) || safeUrl(wiki?.[S.lang] || wiki?.it || wiki?.en);
   sec.append(el("div", { class: "d-actions" },
-    el("a", { class: "pill pill-blue", target: "_blank", rel: "noopener", href: `https://www.google.com/maps/dir/?api=1&destination=${dest}`,
-      text: `${t("detail.directions")} · ${t("detail.google_maps")}` }),
-    el("div", { class: "row" },
-      el("a", { class: "pill pill-white", target: "_blank", rel: "noopener", href: `https://maps.apple.com/?daddr=${dest}&q=${encodeURIComponent(r.name)}`, text: t("detail.apple_maps") }),
-      el("a", { class: "pill pill-white", href: `#map&c=${encodeURIComponent(cid)}&p=${encodeURIComponent(r.id)}`, text: t("see_on_map") })),
-    el("div", { class: "row" },
-      evUrl ? el("a", { class: "pill pill-sun", target: "_blank", rel: "noopener", href: evUrl, text: t("detail.open_event") }) : null,
-      el("button", { type: "button", class: "pill pill-lilac", text: t("detail.share"), onclick: () => share(r) }))));
+    el("a", { class: "pill pill-blue", target: "_blank", rel: "noopener", href: `https://www.google.com/maps/dir/?api=1&destination=${dest}`, text: t("detail.directions") }),
+    web ? el("a", { class: "pill pill-white", target: "_blank", rel: "noopener nofollow", href: web, text: t("detail.web") }) : null));
+  if (town && (r.category === "event" || !(desc.it || desc.en))) sec.append(...await townIntro(town, true));
 
   const srcUrl = safeUrl(r.source?.url);
   const srcName = { osm: "OpenStreetMap", wikidata: "Wikidata", "osm+wikidata": "OpenStreetMap + Wikidata",
@@ -513,6 +537,41 @@ async function viewDetail({ c: cid, p: id }) {
     " · ", t("detail.updated", { d: fmtDate(r.updated_at) })));
   out.push(sec);
   return el("article", { class: "d-wrap" }, out);
+}
+
+// ---------------- testi delle schede (SOP 04, D29): solo fatti presenti nei dati, composti con frasi fisse ----------------
+function facts(r, town) {
+  const F = (k, v) => t(`fact.${k}`, v), d = r.details || {}, has = d.has || [], out = [];
+  const list = (a) => new Intl.ListFormat(S.lang, { type: "conjunction" }).format(a);
+  const label = (k) => (S.t.sub || {})[k] || (S.t.cuisine || {})[k];
+  const name = town?.name || "";
+  if (r.event) {
+    const [s, e] = [r.event.start, r.event.end || r.event.start], a = fmtDate(s.slice(0, 10)), b = fmtDate(e.slice(0, 10));
+    out.push(a === b ? F("event_day", { c: name, d: a }) : F("event_span", { c: name, a, b }));
+    if (s.length > 10) out.push(F("event_time", { h: s.slice(11, 16) }));
+    if (r.address) out.push(F("venue", { v: r.address }));
+    const ty = evTypes(r); if (ty.length) out.push(F("types", { x: list(ty.map((k) => t(`ev_type.${k}`).toLowerCase())) }));
+    if (r.subcategory === "recurring") out.push(F("recurring"));
+    return out;
+  }
+  const kind = subLabel(r) || t(`cat_one.${r.category}`);
+  const cuisine = (d.cuisine || []).map(label).filter(Boolean);
+  out.push(F("place", { k: (cuisine.length ? t(`cat_one.${r.category}`) : kind).replace(/^./, (x) => x.toUpperCase()), c: name }));
+  if (cuisine.length) out.push(F("cuisine", { x: list(cuisine) }));
+  const serv = ["outdoor", "takeaway", "delivery", "wifi", "vegetarian", "vegan"].filter((k) => has.includes(k)).map((k) => F(k));
+  if (serv.length) out.push(F("services", { x: list(serv) }));
+  for (const k of ["takeaway_only", "booking", "booking_required", "free", "paid", "sand", "pebbles", "wheelchair", "wheelchair_limited", "wheelchair_no"]) if (has.includes(k)) out.push(F(k));
+  if (d.ele) out.push(F("ele", { n: num(d.ele) }));
+  return out;
+}
+const textSource = (s, url) => el("p", { class: "d-fallback" }, `${t("text_from")} `, el("a", { href: safeUrl(url), target: "_blank", rel: "noopener", text: s.name }), s.license ? ` (${s.license})` : "");
+/** presentazione del comune da Wikipedia; lista vuota se manca */
+async function townIntro(town, title) {
+  try { S.towns ||= await fetchJSON(`${DATA}comuni_texts.json`); } catch { return []; }
+  const x = S.towns[town.id], lang = x?.[S.lang] ? S.lang : x?.it ? "it" : "en";
+  if (!x?.[lang]) return [];
+  return [title ? el("h2", { text: t("about_town", { c: town.name }) }) : null, el("p", { class: "d-desc", lang, text: x[lang].text }),
+    textSource({ name: "Wikipedia", license: "CC BY-SA 4.0" }, x[lang].url)].filter(Boolean);
 }
 
 async function share(r) {
@@ -673,9 +732,10 @@ function viewTrip() {
   };
   const drop = (d, i) => { const next = structuredClone(trip); next.rejected.push(next.days[d].stops[i].key); next.days[d].stops.splice(i, 1); keep(next); };
   const minors = p.ages.includes("kids") || p.ages.includes("teens");
+  // tre soli stili di testo: .ta (giorno, comune, momento, azioni) · .tb (data, nome del posto) · .tc (dettagli)
   const legRow = (a, b) => {
     const g = leg(a, b, p.move), d = g.km < 1 ? `${Math.max(50, Math.round(g.km * 20) * 50)} m` : `${num(Math.round(g.km))} km`;
-    return el("li", { class: "leg" }, icon(MOVE_ICON[g.mode]), el("span", { text: g.min ? t("trip.leg", { d, m: num(g.min) }) : t("trip.leg_nomin", { d }) }));
+    return el("li", { class: "leg tc" }, icon(MOVE_ICON[g.mode]), el("span", { text: g.min ? t("trip.leg", { d, m: num(g.min) }) : t("trip.leg_nomin", { d }) }));
   };
   const day = (x, d) => {
     let slot = null;
@@ -683,23 +743,22 @@ function viewTrip() {
     x.stops.forEach((s, i) => {
       if (i) list.append(legRow(x.stops[i - 1], s));
       const town = S.byId.get(s.c)?.name;
-      list.append(el("li", { class: "stop", style: `--c:${CAT_COLOR[s.k]}` },
-        el("div", { class: "stop-ic" }, icon(s.k)),
+      list.append(el("li", { class: "stop" },
+        el("div", { class: "stop-ic" }, catTile(s.k)),
         el("div", { class: "stop-b" },
-          s.slot !== slot ? el("div", { class: "slot", text: t(`trip.slot.${s.slot}`) }) : null,
-          el("a", { class: "stop-n", href: `#c=${encodeURIComponent(s.c)}&p=${encodeURIComponent(s.id)}`, text: s.n }),
-          el("div", { class: "stop-m", text: [subLabel({ subcategory: s.sub }) || t(`cat_one.${s.k}`), town].filter(Boolean).join(" · ") }),
-          s.fav ? el("div", { class: "stop-fav" }, icon("heart"), t("trip.fav_tag")) : null,
-          s.notes.map((n) => el("div", { class: "stop-note", text: t(`trip.note.${n}`) })),
+          s.slot !== slot ? el("div", { class: "ta", text: t(`trip.slot.${s.slot}`) }) : null,
+          el("a", { class: "tb", href: `#c=${encodeURIComponent(s.c)}&p=${encodeURIComponent(s.id)}`, text: s.n }),
+          el("div", { class: "tc", text: [subLabel({ subcategory: s.sub }) || t(`cat_one.${s.k}`), town, s.fav ? t("trip.fav_tag") : null].filter(Boolean).join(" · ") }),
+          s.notes.map((n) => el("div", { class: "tc", text: t(`trip.note.${n}`) })),
           el("div", { class: "stop-act" },
-            el("button", { type: "button", text: t("trip.swap"), "aria-label": `${t("trip.swap")}: ${s.n}`, onclick: () => change(d, i) }),
-            el("button", { type: "button", text: t("trip.remove"), "aria-label": `${t("trip.remove")}: ${s.n}`, onclick: () => drop(d, i) })))));
+            el("button", { type: "button", class: "ta", text: t("trip.swap"), "aria-label": `${t("trip.swap")}: ${s.n}`, onclick: () => change(d, i) }),
+            el("button", { type: "button", class: "ta", text: t("trip.remove"), "aria-label": `${t("trip.remove")}: ${s.n}`, onclick: () => drop(d, i) })))));
       slot = s.slot;
     });
+    const towns = [...new Set(x.stops.map((s) => S.byId.get(s.c)?.name).filter(Boolean))].join(", ") || x.area.name;
     const few = !x.stops.some((s) => s.taste);
     return el("section", { class: "day" },
-      el("h2", {}, el("small", { text: t("trip.day", { n: num(d + 1) }) }), fmtDay(x.date)),
-      el("p", { class: "day-area", text: t("trip.area", { a: [...new Set(x.stops.map((s) => S.byId.get(s.c)?.name).filter(Boolean))].join(", ") || x.area.name }) }),
+      el("p", { class: "ta", text: `${t("trip.day", { n: num(d + 1) })} · ${towns}` }), el("h2", { class: "tb", text: fmtDay(x.date) }),
       few ? el("p", { class: "d-warn", text: t(p.move === "car" ? "trip.few" : "trip.few_move") }) : null,
       x.stops.length ? list : null,
       x.stops.length ? el("div", { class: "day-links" },
@@ -708,16 +767,16 @@ function viewTrip() {
   };
   return [
     topline(), segs("trip"),
-    el("h1", { class: "list-title" }, el("span", { text: t("trip.yours") })),
-    el("p", { class: "list-sub", text: [t("trip.from_x", { a: base?.name || "" }), t(p.days === 1 ? "trip.day_one" : "trip.day_n", { n: num(p.days) }), t(`trip.moves.${p.move}`), p.budget ? t(`trip.budget_x.${p.budget}`) : null].filter(Boolean).join(" · ") }),
+    el("h1", { class: "list-title trip-title", text: base ? `${t("trip.yours")}: ${base.name}` : t("trip.yours") }),
+    el("p", { class: "list-sub", text: [t(p.days === 1 ? "trip.day_one" : "trip.day_n", { n: num(p.days) }), t(`trip.moves.${p.move}`), p.budget ? t(`trip.budget_x.${p.budget}`) : null].filter(Boolean).join(" · ") }),
     el("div", { class: "trip-bar" },
       el("a", { class: "pill pill-white", href: "#plan", text: t("trip.edit") }),
       el("button", { type: "button", class: "pill pill-sun", text: t("trip.again"), onclick: () => generate({ ...p, seed: (p.seed || 1) + 1 }) })),
     minors && p.tastes.includes("nightlife") ? el("p", { class: "d-warn", text: t("trip.minors") }) : null,
     ...trip.days.map(day),
-    trip.left?.length ? el("section", { class: "day left" }, el("h2", { text: t("trip.left") }), el("ul", {}, trip.left.map((q) => el("li", {},
-      el("a", { class: "stop-n", href: `#c=${encodeURIComponent(q.c)}&p=${encodeURIComponent(q.id)}`, text: q.n }),
-      el("div", { class: "stop-m", text: [S.byId.get(q.c)?.name, t(`trip.why.${q.why}`)].filter(Boolean).join(" · ") }))))) : null,
+    trip.left?.length ? el("section", { class: "day left" }, el("h2", { class: "tb", text: t("trip.left") }), el("ul", {}, trip.left.map((q) => el("li", {},
+      el("a", { class: "tb", href: `#c=${encodeURIComponent(q.c)}&p=${encodeURIComponent(q.id)}`, text: q.n }),
+      el("div", { class: "tc", text: [S.byId.get(q.c)?.name, t(`trip.why.${q.why}`)].filter(Boolean).join(" · ") }))))) : null,
     el("p", { class: "note", text: t(p.move === "transit" ? "trip.disclaimer_transit" : "trip.disclaimer") }),
     el("p", { class: "note", text: t("trip.budget_hint") }),
     el("div", { class: "trip-bar" },
@@ -751,20 +810,23 @@ function initMap() {
   });
   map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-  map.on("load", () => {
+  map.on("load", async () => {
+    const tilesOk = await mapTiles().catch(() => false);
     const empty = { type: "FeatureCollection", features: [] };
     map.addSource("comuni", { type: "geojson", data: empty });
     map.addLayer({ id: "comuni", type: "circle", source: "comuni", paint: {
       "circle-radius": ["interpolate", ["linear"], ["get", "total"], 0, 3, 50, 6, 400, 11, 1300, 16],
-      "circle-color": "#015EA1", "circle-opacity": .8, "circle-stroke-color": "#fff", "circle-stroke-width": 1.2 } });
+      "circle-color": "#0080C7", "circle-opacity": .85, "circle-stroke-color": "#FFF6E3", "circle-stroke-width": 1.2 } });
     map.addSource("places", { type: "geojson", data: empty, cluster: true, clusterRadius: 38, clusterMaxZoom: 14 });
     map.addLayer({ id: "clusters", type: "circle", source: "places", filter: ["has", "point_count"], paint: {
-      "circle-color": "#2B468B", "circle-opacity": .88, "circle-stroke-color": "#F7C631", "circle-stroke-width": 2,
+      "circle-color": "#990100", "circle-opacity": .92, "circle-stroke-color": "#fff", "circle-stroke-width": 2,
       "circle-radius": ["step", ["get", "point_count"], 14, 25, 18, 100, 24] } });
     map.addLayer({ id: "cluster-count", type: "symbol", source: "places", filter: ["has", "point_count"],
       layout: { "text-field": ["get", "point_count_abbreviated"], "text-size": 12, "text-font": ["Noto Sans Bold"] },
       paint: { "text-color": "#fff" } });
-    map.addLayer({ id: "points", type: "circle", source: "places", filter: ["!", ["has", "point_count"]], paint: {
+    if (tilesOk) map.addLayer({ id: "points", type: "symbol", source: "places", filter: ["!", ["has", "point_count"]], layout: {
+      "icon-image": ["concat", "cat-", ["get", "category"]], "icon-allow-overlap": true, "icon-size": ["interpolate", ["linear"], ["zoom"], 10, .6, 14, .65, 17, 1] } });
+    else map.addLayer({ id: "points", type: "circle", source: "places", filter: ["!", ["has", "point_count"]], paint: {
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 5, 16, 8],
       "circle-color": ["match", ["get", "category"], ...CATS.flatMap((c) => [c, CAT_COLOR[c]]), "#666"],
       "circle-stroke-color": "#fff", "circle-stroke-width": 1.6 } });
@@ -786,6 +848,26 @@ function initMap() {
     if (mapRoute) syncMap(mapRoute);
   });
 }
+
+/** SOP 04: sulla mappa ogni posto è un tondo con la maiolica della sua categoria */
+async function mapTiles() {
+  if (!S.brand) return false;
+  for (const k of CATS) {
+    const css = getComputedStyle(catProbe(k)), v = (n) => css.getPropertyValue(n).trim(), c = { a: v("--m"), b: v("--l"), c: v("--cream") };
+    const body = S.brand.tiles[CAT_TILE[k]].map(([r, d], i) => `<path fill="${!i && r === "c" ? v("--bg") || c.c : c[r]}" d="${d}"/>`).join("");
+    const img = new Image(72, 72);
+    img.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 100 100">${body}</svg>`)}`;
+    await img.decode();
+    const cv = document.createElement("canvas"); cv.width = cv.height = 72;
+    const x = cv.getContext("2d");
+    x.beginPath(); x.arc(36, 36, 35, 0, 7); x.fillStyle = "#fff"; x.fill();
+    x.beginPath(); x.arc(36, 36, 31, 0, 7); x.clip(); x.drawImage(img, 5, 5, 62, 62);
+    map.addImage(`cat-${k}`, x.getImageData(0, 0, 72, 72), { pixelRatio: 2 });
+  }
+  document.querySelectorAll(".probe").forEach((n) => n.remove());
+  return true;
+}
+const catProbe = (k) => { const n = catTile(k); n.classList.add("probe"); n.style.display = "none"; document.body.append(n); return n; };
 
 async function showMap(r) {
   if (!map) initMap(); else map.resize();
@@ -810,10 +892,14 @@ async function showMap(r) {
 function renderMapChrome(r, c, counts, pick) {
   const all = CATS.reduce((a, k) => a + counts[k], 0);
   $("#chips").replaceChildren(chip("all", t("all"), all, S.mapCat, pick), ...CATS.map((k) => chip(k, t(`cat.${k}`), counts[k], S.mapCat, pick)));
+  $("#map-search").replaceChildren(searchBox({ label: t("map_search"), onpick: (x) => go(`#map&c=${encodeURIComponent(x.id)}`) }));
   $("#map-head").replaceChildren(...(r.trip != null ? [
     el("a", { href: "#trip", text: `‹ ${t("trip.yours")} · ${t("trip.day", { n: num(r.trip + 1) })}` })] : c ? [
-    el("a", { href: `#c=${encodeURIComponent(c.id)}`, text: `‹ ${c.name}${c.provincia ? ` (${c.provincia})` : ""}` }),
-    el("a", { href: "#map", text: t("all_sicily") })] : []));
+    el("a", { class: "town-name", href: `#c=${encodeURIComponent(c.id)}`, text: `${c.name}${c.provincia ? ` (${c.provincia})` : ""} ›` }),
+    el("a", { class: "pill pill-white", href: "#map", text: t("all_sicily") })] : []));
+  $("#map-town").replaceChildren(...(c && !r.p && r.trip == null ? [tiles(c)] : [])); // D30: le categorie della città sotto la mappa
+  document.body.style.setProperty("--panel", `${$("#map-town").offsetHeight}px`); // Annuzza resta sopra le categorie
+  map.resize();
 }
 
 function syncMap(r, fit = true) {
@@ -846,10 +932,11 @@ async function setLang(lang) {
   try { localStorage.setItem("lang", S.lang); } catch {}
   S.t = await fetchJSON(`i18n/${S.lang}.json`);
   document.documentElement.lang = S.lang;
-  document.title = t("app_title");
+  document.title = `${t("app_title")} · Beddra Matri`;
   document.querySelectorAll("[data-i18n]").forEach((n) => (n.textContent = t(n.dataset.i18n)));
   $("#menu-btn").setAttribute("aria-label", t("menu.title"));
-  if (S.meta) render();
+  annuzza?.label();
+  if (S.meta) { $(".tabbar .brand").replaceChildren(...brand().childNodes); render(); }
 }
 
 // ---------------- avvio ----------------
@@ -861,8 +948,10 @@ async function main() {
   const online = () => ($("#offline").hidden = navigator.onLine);
   addEventListener("online", online); addEventListener("offline", online); online();
   try {
-    [S.meta, S.comuni, S.shape] = await Promise.all([fetchJSON(`${DATA}meta.json`), fetchJSON(`${DATA}comuni.json`),
-      fetchJSON("sicily.json").catch(() => null)]);
+    [S.meta, S.comuni, S.shape, S.brand] = await Promise.all([fetchJSON(`${DATA}meta.json`), fetchJSON(`${DATA}comuni.json`),
+      fetchJSON("sicily.json").catch(() => null), fetchJSON("brand/shapes.json").catch(() => null)]);
+    setupBrand();
+    $(".tabbar .brand").replaceChildren(...brand().childNodes);
     S.byId = new Map(S.comuni.map((c) => [c.id, c]));
   } catch (e) { console.error(e); setStatus(t("load_error")); return; }
   if (LOCAL) {
@@ -870,6 +959,9 @@ async function main() {
     catch { community = null; } // file assenti: sito assemblato per la pubblicazione
     $('.tabbar [data-tab="ask"]').hidden = !community;
   }
+  annuzza = createAnnuzza({ S, el, icon, t, ad, num, places, allEvents, townIntro, subLabel, fmtDate, km,
+    openCommunity: () => !!community, currentTown: () => { const c = route().c; return S.byId.has(c) ? c : null; } });
+  annuzza.label();
   addEventListener("hashchange", (e) => {
     const old = new URL(e.oldURL).hash;
     if (!$("#view").hidden) S.scroll.set(old, scrollY);

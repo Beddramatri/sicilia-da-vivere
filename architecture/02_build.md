@@ -46,3 +46,8 @@
 
 ## Output
 - `/data/meta.json`, `/data/comuni.json`, `/data/places/<comune_id>.json` (solo comuni con ≥1 elemento; i comuni vuoti hanno `counts` a zero).
+
+## Testi e caratteristiche (D29)
+- `description`: per lingua, testo di Wikipedia se c'è, altrimenti descrizione breve di Wikidata. Con un testo di Wikipedia o di un Comune si scrive `text_source`.
+- `details` solo da tag OSM con valore certo: `cuisine` (max 4), `has` (outdoor, takeaway, takeaway_only, delivery, wifi, vegetarian, vegan, booking, booking_required, wheelchair, wheelchair_limited, wheelchair_no, free, paid, sand, pebbles), `ele` in metri. Valori non riconosciuti si ignorano. Il campo manca se è vuoto.
+- L'app compone le frasi con testi fissi (i18n): nessuna informazione che non sia nei dati.

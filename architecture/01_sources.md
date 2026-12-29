@@ -76,3 +76,10 @@
 | Visit Sicily | Solo fatti (titolo, date, luogo) + link; nessun testo o foto | Visit Sicily – Regione Siciliana |
 | Siti dei Comuni | Solo fatti (titolo, date, luogo) + link; nessun testo, foto o allegato | Comune di <nome> |
 | Ticketmaster | ToS Ticketmaster | Ticketmaster (link all'evento obbligatorio) |
+
+## 6. Testi (D29, `fetch_texts.py`)
+- **Wikipedia** it/en, API `prop=extracts` (solo introduzione, testo semplice), 20 titoli per richiesta, una richiesta ogni 7 secondi in tutto (oltre circa 10 al minuto Wikipedia risponde 429; circa 17 minuti a sync completo). I testi letti si riusano per 7 giorni (`.tmp/texts_cache.json`) e, se la raccolta si interrompe, si usa quanto già letto. Titoli da Wikidata (`wikipedia`), dal tag OSM `wikipedia` e, per i comuni, dai collegamenti Wikidata. Le disambiguazioni si scartano.
+- Si tengono solo frasi intere, massimo 420 caratteri. Si toglie la parentesi con pronuncia e nomi in altre lingue. Licenza CC BY-SA 4.0: sotto il testo l'app mostra nome, licenza e link.
+- **Siti dei Comuni**: riassunto e prime frasi della sezione "Cos'è" della pagina evento (stesso limite). Nessun testo se la pagina contiene "diritti riservati", "riproduzione riservata" o "© Comune". Mai foto o allegati.
+- **Visit Sicily**: diritti riservati, quindi nessun testo. La scheda mostra frasi composte dall'app con i fatti (tipo, date, luogo) e la presentazione del comune da Wikipedia.
+- Passo non bloccante: se fallisce restano le descrizioni brevi di Wikidata.

@@ -1,11 +1,11 @@
 // Service worker (SOP 04): app shell network-first; data/ network-first con fallback; tile della mappa NON in cache.
-const VERSION = "v11";
+const VERSION = "v17";
 const SHELL = `shell-${VERSION}`;
 const DATA = "data-cache";
 const SHELL_FILES = [
-  "./", "index.html", "styles.css", "app.js", "hours.js", "planner.js", "sicily.json", "manifest.webmanifest",
+  "./", "index.html", "styles.css", "app.js", "hours.js", "planner.js", "annuzza.js", "annuzza-ui.js", "sicily.json", "manifest.webmanifest",
   "i18n/it.json", "i18n/en.json", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png",
-  "fonts/boldonse-latin.woff2", "fonts/jost-latin.woff2",
+  "fonts/rakkas.woff", "fonts/figtree.woff", "brand/shapes.json", "brand/mascotte.svg",
   "vendor/maplibre-gl-4.7.1.js", "vendor/maplibre-gl-4.7.1.css",
 ];
 

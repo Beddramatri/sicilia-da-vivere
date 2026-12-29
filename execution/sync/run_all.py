@@ -19,6 +19,7 @@ STEPS = [  # (script, bloccante)
     ("fetch_wikidata.py", False),
     ("fetch_images.py", False),
     ("fetch_events.py", False),
+    ("fetch_texts.py", False),
     ("build.py", True),
     ("validate.py", True),
 ]
@@ -34,7 +35,7 @@ def main() -> int:
                 return 1
             log(f"⚠ {script} fallito (exit {rc}) — non bloccante, si prosegue")
             stale = {"fetch_wikidata.py": "wikidata_places.json", "fetch_images.py": "images.json",
-                     "fetch_events.py": "events.json"}.get(script)
+                     "fetch_events.py": "events.json", "fetch_texts.py": "texts.json"}.get(script)
             if stale:
                 (TMP / stale).unlink(missing_ok=True)  # niente dati vecchi spacciati per nuovi
     # promozione atomica-ish: data.new -> swap

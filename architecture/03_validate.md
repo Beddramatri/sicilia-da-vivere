@@ -18,3 +18,5 @@
 - restaurant ≥ 1.000, bar ≥ 1.000, attraction ≥ 500 a livello regionale.
 - Se il totale cala di oltre il 30% rispetto al `/data/meta.json` precedente → fallisce (probabile fonte parziale).
 - `event` può essere 0 (fonti scarse, vedi findings).
+
+- D29: `description` da un Comune solo con `text_source`; `text_source` ha sempre nome e link https, e la licenza se è Wikipedia. Dai Comuni mai immagini.

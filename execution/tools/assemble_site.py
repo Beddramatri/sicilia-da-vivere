@@ -8,8 +8,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-REQUIRED = ["index.html", "app.js", "hours.js", "planner.js", "sicily.json", "styles.css", "sw.js", "manifest.webmanifest",
-            "fonts/boldonse-latin.woff2", "fonts/jost-latin.woff2", "fonts/OFL-Boldonse.txt", "fonts/OFL-Jost.txt",
+REQUIRED = ["index.html", "app.js", "hours.js", "planner.js", "annuzza.js", "annuzza-ui.js", "sicily.json", "styles.css", "sw.js", "manifest.webmanifest",
+            "fonts/rakkas.woff", "fonts/figtree.woff", "fonts/OFL-Rakkas.txt", "fonts/OFL-Figtree.txt",
+            "brand/shapes.json", "brand/mascotte.svg", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png",
             "vendor/maplibre-gl-4.7.1.js", "vendor/maplibre-gl-4.7.1.css", "vendor/maplibre-LICENSE.txt",
             "i18n/it.json", "i18n/en.json", "data/meta.json", "data/comuni.json"]
 

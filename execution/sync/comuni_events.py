@@ -1,4 +1,4 @@
-"""SOP 01 §4e — Eventi dai siti ufficiali dei Comuni (solo fatti: titolo, date, luogo, link) e SOP 02 — tipi di evento.
+"""SOP 01 §4e — Eventi dai siti ufficiali dei Comuni (titolo, date, luogo, link e prime frasi della descrizione) e SOP 02 — tipi di evento.
 
 Legge solo i siti elencati in architecture/comuni_feeds.json (generato da execution/tools/find_comuni_feeds.py).
 """
@@ -17,6 +17,7 @@ import urllib.parse
 import urllib.request
 
 from common import ROOT, USER_AGENT, log, slugify, today
+from fetch_texts import shorten
 
 FEEDS_FILE = ROOT / "architecture" / "comuni_feeds.json"
 TYPES_FILE = ROOT / "architecture" / "event_types.json"
@@ -122,6 +123,30 @@ def page_header(page: str, title: str) -> str:
     return ""
 
 
+RESERVED = re.compile(r"diritti\s+riservati|riproduzione\s+riservata|all\s+rights\s+reserved|(?:©|&copy;|copyright)\s*(?:\d{4}\s*)?-?\s*comune", re.I)
+
+
+def page_text(page: str, header: str, title: str) -> str | None:
+    """SOP 01 §6: riassunto + prime frasi di "Cos'è". None se la pagina riserva i diritti."""
+    if RESERVED.search(html.unescape(page)):
+        return None
+    day = r"\d{1,2}(?:°)? \w+ \d{4}"
+    lead = re.sub(rf"^.*?\b(?:dal|il giorno) {day}(?: al {day})?", "", header, count=1, flags=re.I)
+    lead = re.split(r"Strumenti della pagina|https?://", lead)[0].strip(" -–·")
+    body = ""
+    i = page.find('id="cos-e"')
+    if i > 0:
+        part = re.split(r'</section>|</article>|<(?:section|article)\b|id="(?:luogo|date-e-orari|costi)"', page[page.find(">", i) + 1:i + 9000])[0]
+        body = " ".join(clean(x) for x in re.findall(r"<p\b[^>]*>(.*?)</p>", part, re.S))
+    same = lambda a, b: fold(re.sub(r"\W+", "", a)) in fold(re.sub(r"\W+", "", b))  # noqa: E731
+    if same(lead, title) or same(lead, body):
+        lead = ""
+    if lead and lead[-1] not in ".!?…":
+        lead += "."
+    body = " ".join(x for x in re.split(r"(?<=[.!?])\s+", body) if not re.search(r"https?://|clicca|scaric|\blink\b", x, re.I))
+    return shorten(f"{lead} {body}".strip())
+
+
 def parse_page(page: str, url: str, title: str, comune: dict) -> dict | None:
     """Una pagina evento -> record normalizzato, oppure None (scartato)."""
     header = page_header(page, title)
@@ -142,7 +167,7 @@ def parse_page(page: str, url: str, title: str, comune: dict) -> dict | None:
     slug = urllib.parse.unquote(urllib.parse.urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1])
     return {"source": "comune", "source_id": f"{comune['id']}-{slugify(slug)[:80]}", "title": title,
             "start": dates[0], "end": dates[1], "lat": comune["lat"], "lon": comune["lon"], "city": comune["name"],
-            "venue": venue, "url": url, "summary": None, "image": None, "coord_source": "town",
+            "venue": venue, "url": url, "summary": page_text(page, header, title), "image": None, "coord_source": "town",
             "types": event_types(title, declared.replace("-", " ") + " " + declared, header)}
 
 
