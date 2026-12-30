@@ -1,19 +1,27 @@
 {
-  "generated_at": "2026-12-29T05:07:00Z",
+  "generated_at": "2026-12-30T03:47:22Z",
   "schema_version": 1,
   "sources": [
     {
       "id": "osm",
       "status": "ok: 13047",
-      "fetched_at": "2026-12-29T05:07:00Z",
+      "fetched_at": "2026-12-30T03:47:22Z",
       "license": "ODbL",
       "attribution": "© OpenStreetMap contributors",
       "url": "https://www.openstreetmap.org/copyright"
     },
     {
+      "id": "wikipedia",
+      "status": "ok: 2888",
+      "fetched_at": "2026-12-30T03:47:22Z",
+      "license": "CC BY-SA 4.0",
+      "attribution": "Wikipedia",
+      "url": "https://it.wikipedia.org"
+    },
+    {
       "id": "wikidata",
       "status": "ok: 5461",
-      "fetched_at": "2026-12-29T05:07:00Z",
+      "fetched_at": "2026-12-30T03:47:22Z",
       "license": "CC0",
       "attribution": "Wikidata",
       "url": "https://www.wikidata.org"
@@ -21,15 +29,15 @@
     {
       "id": "visitsicily",
       "status": "ok: 34",
-      "fetched_at": "2026-12-29T05:07:00Z",
+      "fetched_at": "2026-12-30T03:47:22Z",
       "license": "—",
       "attribution": "Visit Sicily – Regione Siciliana",
       "url": "https://www.visitsicily.info"
     },
     {
       "id": "comune",
-      "status": "ok: 10",
-      "fetched_at": "2026-12-29T05:07:00Z",
+      "status": "ok: 11",
+      "fetched_at": "2026-12-30T03:47:22Z",
       "license": "—",
       "attribution": "Siti ufficiali dei Comuni siciliani",
       "url": "https://docs.italia.it/italia/piano-triennale-ict/codice-amministrazione-digitale-docs/it/v2026-04-20/_rst/capo5_sezione1_art52.html"
@@ -37,7 +45,7 @@
     {
       "id": "eventiesagre",
       "status": "skipped: no key",
-      "fetched_at": "2026-12-29T05:07:00Z",
+      "fetched_at": "2026-12-30T03:47:22Z",
       "license": "—",
       "attribution": "eventiesagre.it",
       "url": "https://www.eventiesagre.it"
@@ -45,7 +53,7 @@
     {
       "id": "ticketmaster",
       "status": "skipped: no key",
-      "fetched_at": "2026-12-29T05:07:00Z",
+      "fetched_at": "2026-12-30T03:47:22Z",
       "license": "Ticketmaster ToS",
       "attribution": "Ticketmaster",
       "url": "https://www.ticketmaster.it"
@@ -53,15 +61,15 @@
   ],
   "counts": {
     "restaurant": 5714,
-    "bar": 3809,
+    "bar": 3808,
     "nightlife": 49,
-    "event": 47,
+    "event": 48,
     "attraction": 7315,
     "discover": 1192
   },
   "dropped": {
     "no_name": 0,
-    "closed": 9,
+    "closed": 11,
     "no_category": 0,
     "out_of_bbox": 0,
     "far_from_comune": 0,
